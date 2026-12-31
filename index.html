@@ -1,0 +1,1890 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <base target="_top" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Sistema de gestión de inventario y ventas para negocios."
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <title>Estadero Core</title>
+  </head>
+
+  <body>
+    <!-- ================= PANTALLA DE AUTENTICACIÓN ================= -->
+    <div id="authView" class="auth-wrapper">
+      <div class="auth-box">
+        <div class="auth-header">
+          <h1 id="brandTitle">Estadero Core</h1>
+          <p id="authSubtitle">Inicia sesión para continuar</p>
+        </div>
+        <div class="auth-body">
+          <div id="authAlert" class="alert hidden"></div>
+
+          <form id="loginForm">
+            <div class="form-group">
+              <label>Correo electrónico</label>
+              <input
+                type="email"
+                id="loginEmail"
+                class="form-control"
+                placeholder="admin@empresa.com"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>Contraseña</label>
+              <input
+                type="password"
+                id="loginPass"
+                class="form-control"
+                placeholder="••••••••"
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              id="btnLogin"
+              class="btn btn-primary btn-block"
+            >
+              Ingresar
+            </button>
+            <div class="auth-links">
+              <a onclick="switchAuthTab('forgot')">¿Olvidaste tu contraseña?</a>
+              <a
+                id="linkToRegister"
+                class="hidden"
+                onclick="switchAuthTab('register')"
+                >Crear una cuenta nueva</a
+              >
+            </div>
+          </form>
+
+          <form id="registerForm" class="hidden">
+            <div class="form-group">
+              <label>Nombre completo</label>
+              <input type="text" id="regName" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>Correo electrónico</label>
+              <input type="email" id="regEmail" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>Contraseña (mínimo 8 caracteres)</label>
+              <input
+                type="password"
+                id="regPass"
+                class="form-control"
+                minlength="8"
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              id="btnRegister"
+              class="btn btn-primary btn-block"
+            >
+              Registrarme
+            </button>
+            <div class="auth-links">
+              <a onclick="switchAuthTab('login')">Volver al inicio de sesión</a>
+            </div>
+          </form>
+
+          <form id="forgotForm" class="hidden">
+            <div class="form-group">
+              <label>Correo registrado</label>
+              <input
+                type="email"
+                id="forgotEmail"
+                class="form-control"
+                placeholder="tu@correo.com"
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              id="btnForgot"
+              class="btn btn-primary btn-block"
+            >
+              Enviar código
+            </button>
+            <div class="auth-links">
+              <a onclick="switchAuthTab('reset')">Ya tengo un código</a>
+              <a onclick="switchAuthTab('login')">Volver al inicio de sesión</a>
+            </div>
+          </form>
+
+          <form id="resetForm" class="hidden">
+            <div class="form-group">
+              <label>Correo electrónico</label>
+              <input
+                type="email"
+                id="resetEmail"
+                class="form-control"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>Código recibido</label>
+              <input
+                type="text"
+                id="resetCode"
+                class="form-control"
+                placeholder="Ej: A1B2C3D4"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>Nueva contraseña</label>
+              <input
+                type="password"
+                id="resetNewPass"
+                class="form-control"
+                minlength="8"
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              id="btnReset"
+              class="btn btn-primary btn-block"
+            >
+              Cambiar contraseña
+            </button>
+            <div class="auth-links">
+              <a onclick="switchAuthTab('login')">Volver al inicio de sesión</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= APLICACIÓN PRINCIPAL ================= -->
+    <div id="appView" class="app-shell hidden">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-brand">
+          <span>🍻</span> <span id="sidebarBrand">Estadero Core</span>
+        </div>
+        <nav class="sidebar-nav">
+          <button
+            class="nav-item active"
+            data-route="dashboard"
+            onclick="navigate('dashboard')"
+          >
+            📊 Dashboard
+          </button>
+          <button
+            class="nav-item"
+            id="navProducts"
+            data-route="products"
+            onclick="navigate('products')"
+          >
+            📦 Productos
+          </button>
+          <button
+            class="nav-item"
+            id="navSales"
+            data-route="sales"
+            onclick="navigate('sales')"
+          >
+            🧾 Ventas y Reportes
+          </button>
+          <button
+            class="nav-item"
+            id="navPurchases"
+            data-route="purchases"
+            onclick="navigate('purchases')"
+          >
+            🚚 Compras
+          </button>
+          <button
+            class="nav-item"
+            id="navUsers"
+            data-route="users"
+            onclick="navigate('users')"
+          >
+            👥 Usuarios
+          </button>
+          <button
+            class="nav-item"
+            id="navRoles"
+            data-route="roles"
+            onclick="navigate('roles')"
+          >
+            🔐 Roles
+          </button>
+          <button
+            class="nav-item"
+            id="navSettings"
+            data-route="settings"
+            onclick="navigate('settings')"
+          >
+            ⚙️ Configuración
+          </button>
+          <button
+            class="nav-item"
+            data-route="profile"
+            onclick="navigate('profile')"
+          >
+            👤 Mi Perfil
+          </button>
+        </nav>
+        <div
+          style="padding: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.08)"
+        >
+          <button class="nav-item" onclick="logout()">🚪 Cerrar Sesión</button>
+        </div>
+      </aside>
+
+      <div class="main-area">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+            <strong id="pageTitle">Dashboard</strong>
+          </div>
+          <div style="font-size: 0.86rem; color: var(--text-muted)">
+            <span id="topUserName"></span>
+            <span
+              id="topUserRole"
+              class="badge badge-primary"
+              style="margin-left: 0.4rem"
+            ></span>
+          </div>
+        </header>
+
+        <main class="content-wrapper">
+          <div id="appAlert" class="alert hidden"></div>
+
+          <!-- VISTA: DASHBOARD INVENTARIO -->
+          <section id="view-dashboard">
+            <div class="stats-grid">
+              <div class="stat-card">
+                <small>Productos Activos</small>
+                <h3 id="kpiProducts">0</h3>
+              </div>
+              <div class="stat-card">
+                <small>Unidades en Stock</small>
+                <h3 id="kpiStockUnits">0</h3>
+              </div>
+              <div class="stat-card">
+                <small>Valor Inventario (Costo)</small>
+                <h3 id="kpiCostVal">$0</h3>
+              </div>
+              <div class="stat-card">
+                <small>Valor Inventario (Venta)</small>
+                <h3 id="kpiSaleVal">$0</h3>
+              </div>
+              <div class="stat-card">
+                <small>Alertas Stock Mínimo</small>
+                <h3 id="kpiLowStock" style="color: var(--danger)">0</h3>
+              </div>
+              <div class="stat-card">
+                <small>Ventas Hoy</small>
+                <h3 id="kpiSalesToday" style="color: var(--success)">$0</h3>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span>⚠️ Alertas de Stock Mínimo</span>
+                <button
+                  class="btn btn-outline btn-sm"
+                  onclick="navigate('products')"
+                >
+                  Ver inventario
+                </button>
+              </div>
+              <div class="card-body table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>SKU</th>
+                      <th>Producto</th>
+                      <th>Categoría</th>
+                      <th>Stock</th>
+                      <th>Mínimo</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lowStockBody">
+                    <tr>
+                      <td colspan="5">Cargando...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- VISTA: PRODUCTOS -->
+          <section id="view-products" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <span>Catálogo e Inventario</span>
+                <button
+                  class="btn btn-primary btn-sm"
+                  id="btnNewProduct"
+                  onclick="openProductModal()"
+                >
+                  + Nuevo Producto
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="filters-grid">
+                  <div>
+                    <label>Buscar (SKU, nombre, categoría)</label>
+                    <input
+                      type="text"
+                      id="prodSearch"
+                      class="form-control"
+                      placeholder="Ej: Cerveza, RON-001"
+                    />
+                  </div>
+                  <div>
+                    <label>Categoría</label>
+                    <select id="prodCategory" class="form-control">
+                      <option value="">Todas</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      ><input type="checkbox" id="prodLowOnly" /> Solo stock
+                      mínimo</label
+                    >
+                  </div>
+                  <div>
+                    <button
+                      class="btn btn-outline btn-block"
+                      onclick="loadProducts(1)"
+                    >
+                      Buscar
+                    </button>
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>SKU</th>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Costo</th>
+                        <th>Venta</th>
+                        <th>Stock</th>
+                        <th>Mín.</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="productsTableBody"></tbody>
+                  </table>
+                </div>
+                <div class="pagination-bar" id="productsPagination"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VISTA: VENTAS Y REPORTES -->
+          <section id="view-sales" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <span>Registrar Venta (Descuenta Stock)</span>
+              </div>
+              <div class="card-body">
+                <form
+                  id="saleForm"
+                  class="filters-grid"
+                  style="margin-bottom: 0"
+                >
+                  <div>
+                    <label>Producto</label>
+                    <select
+                      id="saleProductId"
+                      class="form-control"
+                      required
+                    ></select>
+                  </div>
+                  <div>
+                    <label>Cantidad</label>
+                    <input
+                      type="number"
+                      id="saleQty"
+                      class="form-control"
+                      min="1"
+                      value="1"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <button type="submit" class="btn btn-success btn-block">
+                      Registrar Venta
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span>Filtros de Ventas y Reportes por Rango de Fechas</span>
+              </div>
+              <div class="card-body">
+                <div class="filters-grid">
+                  <div>
+                    <label>Desde</label>
+                    <input
+                      type="date"
+                      id="salesDateFrom"
+                      class="form-control"
+                    />
+                  </div>
+                  <div>
+                    <label>Hasta</label>
+                    <input type="date" id="salesDateTo" class="form-control" />
+                  </div>
+                  <div>
+                    <button
+                      class="btn btn-primary btn-block"
+                      onclick="loadSalesAndReports(1)"
+                    >
+                      Filtrar
+                    </button>
+                  </div>
+                </div>
+
+                <div class="stats-grid" style="margin-top: 0.5rem">
+                  <div class="stat-card">
+                    <small>Total Ventas (Rango)</small>
+                    <h3 id="repTotalSales">$0</h3>
+                  </div>
+                  <div class="stat-card">
+                    <small>Ganancia Neta (Rango)</small>
+                    <h3 id="repTotalProfit" style="color: var(--success)">
+                      $0
+                    </h3>
+                  </div>
+                  <div class="stat-card">
+                    <small>Unidades Vendidas</small>
+                    <h3 id="repTotalUnits">0</h3>
+                  </div>
+                </div>
+
+                <div class="reports-grid">
+                  <div class="card" style="margin-bottom: 0">
+                    <div class="card-header">Ganancias por Día</div>
+                    <div class="card-body table-responsive">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Fecha</th>
+                            <th>Unid.</th>
+                            <th>Ventas</th>
+                            <th>Ganancia</th>
+                          </tr>
+                        </thead>
+                        <tbody id="dailyProfitBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div class="card" style="margin-bottom: 0">
+                    <div class="card-header">
+                      Top 10 Productos Más Vendidos por Día
+                    </div>
+                    <div class="card-body" id="topProductsByDayContainer"></div>
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Fecha</th>
+                        <th>Producto</th>
+                        <th>Cant.</th>
+                        <th>P. Unit.</th>
+                        <th>Total</th>
+                        <th>Ganancia</th>
+                        <th>Usuario</th>
+                        <th>Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="salesTableBody"></tbody>
+                  </table>
+                </div>
+                <div class="pagination-bar" id="salesPagination"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VISTA: COMPRAS -->
+          <section id="view-purchases" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <span>Registrar Compra (Suma al Stock)</span>
+              </div>
+              <div class="card-body">
+                <form
+                  id="purchaseForm"
+                  class="filters-grid"
+                  style="margin-bottom: 0"
+                >
+                  <div>
+                    <label>Producto</label>
+                    <select
+                      id="purProductId"
+                      class="form-control"
+                      required
+                    ></select>
+                  </div>
+                  <div>
+                    <label>Cantidad</label>
+                    <input
+                      type="number"
+                      id="purQty"
+                      class="form-control"
+                      min="1"
+                      value="1"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label>Costo Unitario</label>
+                    <input
+                      type="number"
+                      id="purCost"
+                      class="form-control"
+                      min="0"
+                      step="0.01"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label>Proveedor</label>
+                    <input
+                      type="text"
+                      id="purSupplier"
+                      class="form-control"
+                      placeholder="Distribuidora"
+                    />
+                  </div>
+                  <div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                      Registrar Compra
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">Historial de Compras</div>
+              <div class="card-body">
+                <div class="filters-grid">
+                  <div>
+                    <label>Desde</label
+                    ><input type="date" id="purDateFrom" class="form-control" />
+                  </div>
+                  <div>
+                    <label>Hasta</label
+                    ><input type="date" id="purDateTo" class="form-control" />
+                  </div>
+                  <div>
+                    <button
+                      class="btn btn-outline btn-block"
+                      onclick="loadPurchases(1)"
+                    >
+                      Filtrar
+                    </button>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Fecha</th>
+                        <th>Producto</th>
+                        <th>Cant.</th>
+                        <th>Costo Unit.</th>
+                        <th>Total</th>
+                        <th>Proveedor</th>
+                        <th>Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="purchasesTableBody"></tbody>
+                  </table>
+                </div>
+                <div class="pagination-bar" id="purchasesPagination"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VISTA: USUARIOS -->
+          <section id="view-users" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <span>Gestión de Usuarios</span>
+                <button
+                  class="btn btn-primary btn-sm"
+                  onclick="openUserModal()"
+                >
+                  + Nuevo Usuario
+                </button>
+              </div>
+              <div class="card-body table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Nombre</th>
+                      <th>Correo</th>
+                      <th>Rol</th>
+                      <th>Estado</th>
+                      <th>Último Acceso</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- VISTA: ROLES -->
+          <section id="view-roles" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <span>Gestión de Roles y Permisos</span>
+                <button
+                  class="btn btn-primary btn-sm"
+                  onclick="openRoleModal()"
+                >
+                  + Nuevo Rol
+                </button>
+              </div>
+              <div class="card-body table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Código</th>
+                      <th>Nombre</th>
+                      <th>Descripción</th>
+                      <th>Permisos</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rolesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- VISTA: CONFIGURACIÓN -->
+          <section id="view-settings" class="hidden">
+            <div class="card">
+              <div class="card-header">Configuración del Sistema</div>
+              <div class="card-body">
+                <form id="settingsForm" style="max-width: 480px">
+                  <div class="form-group">
+                    <label>Nombre de la Aplicación</label>
+                    <input type="text" id="setAppName" class="form-control" />
+                  </div>
+                  <div class="form-group">
+                    <label>¿Permitir autorregistro público?</label>
+                    <select id="setAllowReg" class="form-control">
+                      <option value="true">
+                        Sí, permitir registro desde el login
+                      </option>
+                      <option value="false">
+                        No, solo el administrador crea usuarios
+                      </option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Rol por defecto para nuevos registros</label>
+                    <select id="setDefaultRole" class="form-control"></select>
+                  </div>
+                  <button type="submit" class="btn btn-primary">
+                    Guardar Cambios
+                  </button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- VISTA: PERFIL -->
+          <section id="view-profile" class="hidden">
+            <div class="card" style="max-width: 480px">
+              <div class="card-header">Cambiar Contraseña</div>
+              <div class="card-body">
+                <form id="changePassForm">
+                  <div class="form-group">
+                    <label>Contraseña actual</label>
+                    <input
+                      type="password"
+                      id="currPass"
+                      class="form-control"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label>Nueva contraseña (mínimo 8 caracteres)</label>
+                    <input
+                      type="password"
+                      id="newPass"
+                      class="form-control"
+                      minlength="8"
+                      required
+                    />
+                  </div>
+                  <button type="submit" class="btn btn-primary">
+                    Actualizar Contraseña
+                  </button>
+                </form>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- MODAL USUARIO -->
+    <div id="userModal" class="modal-backdrop hidden">
+      <div class="modal">
+        <div class="card-header">
+          <span id="userModalTitle">Nuevo Usuario</span>
+          <button class="btn btn-outline btn-sm" onclick="closeUserModal()">
+            ✕
+          </button>
+        </div>
+        <form id="userForm">
+          <div class="card-body">
+            <input type="hidden" id="uId" />
+            <div class="form-group">
+              <label>Nombre completo</label
+              ><input type="text" id="uName" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>Correo electrónico</label
+              ><input type="email" id="uEmail" class="form-control" required />
+            </div>
+            <div class="form-group" id="uPassGroup">
+              <label>Contraseña inicial</label
+              ><input
+                type="text"
+                id="uPass"
+                class="form-control"
+                value="Temporal2026!"
+              />
+            </div>
+            <div class="form-group">
+              <label>Rol</label
+              ><select id="uRole" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label
+                ><input type="checkbox" id="uActive" checked /> Usuario
+                activo</label
+              >
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline"
+              onclick="closeUserModal()"
+            >
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL ROL -->
+    <div id="roleModal" class="modal-backdrop hidden">
+      <div class="modal" style="max-width: 600px">
+        <div class="card-header">
+          <span id="roleModalTitle">Nuevo Rol</span>
+          <button class="btn btn-outline btn-sm" onclick="closeRoleModal()">
+            ✕
+          </button>
+        </div>
+        <form id="roleForm">
+          <div class="card-body">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Código (ej. CAJERO, BODEGA)</label>
+                <input type="text" id="rId" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>Nombre del Rol</label>
+                <input type="text" id="rName" class="form-control" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Descripción</label>
+              <input type="text" id="rDesc" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Permisos asignados</label>
+              <div id="rolePermsChecks" class="perms-grid"></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline"
+              onclick="closeRoleModal()"
+            >
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary">Guardar Rol</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL PRODUCTO -->
+    <div id="productModal" class="modal-backdrop hidden">
+      <div class="modal">
+        <div class="card-header">
+          <span id="productModalTitle">Nuevo Producto</span>
+          <button class="btn btn-outline btn-sm" onclick="closeProductModal()">
+            ✕
+          </button>
+        </div>
+        <form id="productForm">
+          <div class="card-body">
+            <input type="hidden" id="pId" />
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>SKU</label
+                ><input type="text" id="pSku" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>Categoría</label
+                ><input
+                  type="text"
+                  id="pCategory"
+                  class="form-control"
+                  value="Bebidas"
+                  required
+                />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Nombre</label
+              ><input type="text" id="pName" class="form-control" required />
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Costo Unitario</label
+                ><input
+                  type="number"
+                  id="pCost"
+                  class="form-control"
+                  min="0"
+                  step="0.01"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label>Precio Venta</label
+                ><input
+                  type="number"
+                  id="pPrice"
+                  class="form-control"
+                  min="0"
+                  step="0.01"
+                  required
+                />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Stock Actual</label
+                ><input
+                  type="number"
+                  id="pStock"
+                  class="form-control"
+                  min="0"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label>Stock Mínimo</label
+                ><input
+                  type="number"
+                  id="pMinStock"
+                  class="form-control"
+                  min="0"
+                  value="5"
+                  required
+                />
+              </div>
+            </div>
+            <div class="form-group">
+              <label
+                ><input type="checkbox" id="pActive" checked /> Activo</label
+              >
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline"
+              onclick="closeProductModal()"
+            >
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const STATE = {
+        token: localStorage.getItem("ec_token") || null,
+        user: null,
+        adminData: { users: [], roles: [], settings: {} },
+        permissionsCatalog: [],
+        productsPage: 1,
+        salesPage: 1,
+        purchasesPage: 1,
+        liteProductsLoaded: false,
+      };
+
+      const moneyFmt = new Intl.NumberFormat("es-CO", {
+        style: "currency",
+        currency: "COP",
+        maximumFractionDigits: 0,
+      });
+
+      document.addEventListener("DOMContentLoaded", () => {
+        bindForms();
+        setDefaultDateInputs();
+
+        ["salesDateFrom", "salesDateTo", "purDateFrom", "purDateTo"].forEach(
+          (id) => {
+            const el = document.getElementById(id);
+            if (el)
+              el.addEventListener("change", () => {
+                el.dataset.touched = "1";
+              });
+          },
+        );
+
+        runServer("apiGetPublicConfig", [], (cfg) => {
+          document.getElementById("brandTitle").textContent = cfg.appName;
+          document.getElementById("sidebarBrand").textContent = cfg.appName;
+          if (cfg.allowSelfRegister)
+            document
+              .getElementById("linkToRegister")
+              .classList.remove("hidden");
+        });
+
+        if (STATE.token) {
+          runServer("apiValidateSession", [STATE.token], (res) => {
+            if (res.ok) enterApp(res.user);
+            else clearSession();
+          });
+        }
+      });
+
+      const API_URL =
+        "https://script.google.com/macros/s/AKfycbxGgLatVREBlDm07ZVfOmEGlRVAFdaMv39ls1hWz0eaSKKn3awHlssRA5FUlo2mLHajvg/exec";
+
+      function runServer(fnName, args, onSuccess) {
+        fetch(API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: fnName, args: args || [] }),
+        })
+          .then(async (response) => {
+            const text = await response.text();
+            let res = null;
+            try {
+              res = JSON.parse(text);
+            } catch (e) {
+              throw new Error("Respuesta no JSON desde Apps Script.");
+            }
+            if (!res) {
+              showAlert(
+                "appAlert",
+                "Respuesta vacía del servidor en " + fnName,
+                false,
+              );
+              return;
+            }
+            if (
+              res.ok === false &&
+              /UNAUTHENTICATED/i.test(String(res.message || ""))
+            ) {
+              clearSession();
+              showAlert(
+                "authAlert",
+                "Tu sesión expiró. Inicia sesión nuevamente.",
+                false,
+              );
+              return;
+            }
+            onSuccess(res);
+          })
+          .catch((err) => {
+            const msg =
+              "Error de comunicación (" +
+              fnName +
+              "): " +
+              (err && err.message ? err.message : err);
+            if (
+              !document.getElementById("appView").classList.contains("hidden")
+            )
+              showAlert("appAlert", msg, false);
+            else showAlert("authAlert", msg, false);
+          });
+      }
+
+      function setDefaultDateInputs() {
+        const now = new Date();
+        const localToday = [
+          now.getFullYear(),
+          ("0" + (now.getMonth() + 1)).slice(-2),
+          ("0" + now.getDate()).slice(-2),
+        ].join("-");
+        ["salesDateFrom", "salesDateTo", "purDateFrom", "purDateTo"].forEach(
+          (id) => {
+            const el = document.getElementById(id);
+            if (el && !el.value) el.value = localToday;
+          },
+        );
+      }
+
+      function showAlert(elId, msg, isSuccess = false) {
+        const el = document.getElementById(elId);
+        el.textContent = msg;
+        el.className =
+          "alert " + (isSuccess ? "alert-success" : "alert-danger");
+        el.classList.remove("hidden");
+      }
+
+      function hideAlert(elId) {
+        document.getElementById(elId).classList.add("hidden");
+      }
+
+      function switchAuthTab(tab) {
+        hideAlert("authAlert");
+        ["loginForm", "registerForm", "forgotForm", "resetForm"].forEach((id) =>
+          document.getElementById(id).classList.add("hidden"),
+        );
+        const titles = {
+          login: ["Inicia sesión para continuar", "loginForm"],
+          register: ["Crea tu cuenta empresarial", "registerForm"],
+          forgot: ["Recuperación de contraseña", "forgotForm"],
+          reset: ["Ingresa tu código y nueva clave", "resetForm"],
+        };
+        document.getElementById("authSubtitle").textContent = titles[tab][0];
+        document.getElementById(titles[tab][1]).classList.remove("hidden");
+      }
+
+      function hasPermission(perm) {
+        if (!STATE.user || !STATE.user.permissions) return false;
+        return (
+          STATE.user.permissions.includes("*") ||
+          STATE.user.permissions.includes(perm)
+        );
+      }
+
+      function canVoidTransactions() {
+        if (!STATE.user) return false;
+        const rol = String(STATE.user.rolId || "").toUpperCase();
+        const perms = STATE.user.permissions || [];
+        return perms.includes("*") || rol === "ADMIN" || rol === "GERENTE";
+      }
+
+      function enterApp(user) {
+        STATE.user = user;
+        STATE.liteProductsLoaded = false;
+        document.getElementById("authView").classList.add("hidden");
+        document.getElementById("appView").classList.remove("hidden");
+        document.getElementById("topUserName").textContent = user.name;
+        document.getElementById("topUserRole").textContent = user.rolName;
+
+        document
+          .getElementById("navProducts")
+          .classList.toggle("hidden", !hasPermission("products.read"));
+        document
+          .getElementById("navSales")
+          .classList.toggle("hidden", !hasPermission("sales.read"));
+        document
+          .getElementById("navPurchases")
+          .classList.toggle("hidden", !hasPermission("purchases.read"));
+        document
+          .getElementById("navUsers")
+          .classList.toggle("hidden", !hasPermission("admin.users"));
+        document
+          .getElementById("navRoles")
+          .classList.toggle("hidden", !hasPermission("admin.roles"));
+        document
+          .getElementById("navSettings")
+          .classList.toggle("hidden", !hasPermission("admin.settings"));
+        document
+          .getElementById("btnNewProduct")
+          .classList.toggle("hidden", !hasPermission("products.write"));
+
+        navigate("dashboard");
+      }
+
+      function clearSession() {
+        STATE.token = null;
+        STATE.user = null;
+        localStorage.removeItem("ec_token");
+        document.getElementById("appView").classList.add("hidden");
+        document.getElementById("authView").classList.remove("hidden");
+      }
+
+      function logout() {
+        const t = STATE.token;
+        clearSession();
+        if (t) runServer("apiLogout", [t], () => {});
+      }
+
+      function navigate(route) {
+        hideAlert("appAlert");
+        document
+          .querySelectorAll('[id^="view-"]')
+          .forEach((el) => el.classList.add("hidden"));
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((el) => el.classList.remove("active"));
+        document.getElementById("view-" + route).classList.remove("hidden");
+        const btn = document.querySelector(`.nav-item[data-route="${route}"]`);
+        if (btn) btn.classList.add("active");
+        document.getElementById("pageTitle").textContent = btn
+          ? btn.textContent.replace(/^[^a-zA-Z0-9]+/, "").trim()
+          : "Panel";
+        document.getElementById("sidebar").classList.remove("open");
+
+        if (route === "dashboard") loadDashboard();
+        if (route === "products") loadProducts(STATE.productsPage);
+        if (route === "sales") {
+          ensureLiteProducts();
+          loadSalesAndReports(STATE.salesPage);
+        }
+        if (route === "purchases") {
+          ensureLiteProducts();
+          loadPurchases(STATE.purchasesPage);
+        }
+        if (route === "users" || route === "settings") loadAdminData();
+        if (route === "roles") loadRolesData();
+      }
+
+      function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("open");
+      }
+
+      function loadDashboard() {
+        runServer("apiBarGetDashboard", [STATE.token], (res) => {
+          if (!res.ok) return showAlert("appAlert", res.message, false);
+          const k = res.kpis;
+          document.getElementById("kpiProducts").textContent = k.totalProducts;
+          document.getElementById("kpiStockUnits").textContent =
+            k.totalStockUnits;
+          document.getElementById("kpiCostVal").textContent = moneyFmt.format(
+            k.inventoryCostValue,
+          );
+          document.getElementById("kpiSaleVal").textContent = moneyFmt.format(
+            k.inventorySaleValue,
+          );
+          document.getElementById("kpiLowStock").textContent = k.lowStockCount;
+          document.getElementById("kpiSalesToday").textContent =
+            moneyFmt.format(k.salesTodayTotal);
+
+          const tbody = document.getElementById("lowStockBody");
+          if (!res.lowStock.length) {
+            tbody.innerHTML =
+              '<tr><td colspan="5">Sin alertas de stock mínimo.</td></tr>';
+          } else {
+            tbody.innerHTML = res.lowStock
+              .map(
+                (p) => `
+            <tr>
+              <td>${escapeHtml(p.sku)}</td>
+              <td>${escapeHtml(p.name)}</td>
+              <td>${escapeHtml(p.category)}</td>
+              <td><span class="badge badge-danger">${p.stock}</span></td>
+              <td>${p.minStock}</td>
+            </tr>
+          `,
+              )
+              .join("");
+          }
+        });
+      }
+
+      function ensureLiteProducts(force = false) {
+        if (STATE.liteProductsLoaded && !force) return;
+        runServer("apiBarSearchProductsLite", [STATE.token, ""], (res) => {
+          if (!res.ok) return;
+          const opts = res.items
+            .map(
+              (p) =>
+                `<option value="${p.id}" data-cost="${p.cost}">${escapeHtml(p.sku)} - ${escapeHtml(p.name)} (Stock: ${p.stock})</option>`,
+            )
+            .join("");
+          const saleSel = document.getElementById("saleProductId");
+          const purSel = document.getElementById("purProductId");
+          if (saleSel) saleSel.innerHTML = opts;
+          if (purSel) {
+            purSel.innerHTML = opts;
+            if (res.items.length)
+              document.getElementById("purCost").value = res.items[0].cost;
+          }
+          STATE.liteProductsLoaded = true;
+        });
+      }
+
+      function loadProducts(page = 1) {
+        STATE.productsPage = page;
+        const params = {
+          search: document.getElementById("prodSearch").value,
+          category: document.getElementById("prodCategory").value,
+          onlyLowStock: document.getElementById("prodLowOnly").checked,
+          page,
+          pageSize: 10,
+        };
+        runServer("apiBarListProducts", [STATE.token, params], (res) => {
+          if (!res.ok) return showAlert("appAlert", res.message, false);
+
+          const catSel = document.getElementById("prodCategory");
+          const currCat = catSel.value;
+          catSel.innerHTML =
+            '<option value="">Todas</option>' +
+            res.categories
+              .map(
+                (c) =>
+                  `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`,
+              )
+              .join("");
+          catSel.value = currCat;
+
+          const canWrite = hasPermission("products.write");
+          const tbody = document.getElementById("productsTableBody");
+          tbody.innerHTML = res.items.length
+            ? res.items
+                .map((p) => {
+                  const isLow = p.stock <= p.minStock;
+                  return `
+            <tr>
+              <td>${escapeHtml(p.sku)}</td>
+              <td>${escapeHtml(p.name)}</td>
+              <td>${escapeHtml(p.category)}</td>
+              <td>${moneyFmt.format(p.cost)}</td>
+              <td>${moneyFmt.format(p.price)}</td>
+              <td><span class="badge ${isLow ? "badge-danger" : "badge-success"}">${p.stock}</span></td>
+              <td>${p.minStock}</td>
+              <td><span class="badge ${p.active ? "badge-primary" : "badge-warning"}">${p.active ? "Activo" : "Inactivo"}</span></td>
+              <td>${canWrite ? `<button class="btn btn-outline btn-sm" onclick='editProduct(${JSON.stringify(p)})'>Editar</button>` : "-"}</td>
+            </tr>
+          `;
+                })
+                .join("")
+            : '<tr><td colspan="9">Sin productos para el filtro actual.</td></tr>';
+
+          renderPagination(
+            "productsPagination",
+            res.total,
+            res.page,
+            res.pageSize,
+            "loadProducts",
+          );
+        });
+      }
+
+      function loadSalesAndReports(page = 1) {
+        STATE.salesPage = page;
+        const fromEl = document.getElementById("salesDateFrom");
+        const toEl = document.getElementById("salesDateTo");
+        const params = {
+          dateFrom: fromEl.value,
+          dateTo: toEl.value,
+          page,
+          pageSize: 10,
+        };
+        runServer("apiBarListSalesAndReports", [STATE.token, params], (res) => {
+          if (!res.ok) return showAlert("appAlert", res.message, false);
+          if (
+            res.serverToday &&
+            !fromEl.dataset.touched &&
+            !toEl.dataset.touched
+          ) {
+            fromEl.value = res.serverToday;
+            toEl.value = res.serverToday;
+          }
+          document.getElementById("repTotalSales").textContent =
+            moneyFmt.format(res.summary.totalSales);
+          document.getElementById("repTotalProfit").textContent =
+            moneyFmt.format(res.summary.totalProfit);
+          document.getElementById("repTotalUnits").textContent =
+            res.summary.totalUnits;
+
+          document.getElementById("dailyProfitBody").innerHTML = res.dailyProfit
+            .length
+            ? res.dailyProfit
+                .map(
+                  (d) =>
+                    `<tr><td>${d.date}</td><td>${d.units}</td><td>${moneyFmt.format(d.revenue)}</td><td><strong>${moneyFmt.format(d.profit)}</strong></td></tr>`,
+                )
+                .join("")
+            : '<tr><td colspan="4">Sin ventas en el rango.</td></tr>';
+
+          const topDiv = document.getElementById("topProductsByDayContainer");
+          topDiv.innerHTML = res.topProductsByDay.length
+            ? res.topProductsByDay
+                .map(
+                  (day) => `
+              <div style="margin-bottom:0.85rem;">
+                <strong style="font-size:0.85rem;">${day.date}</strong>
+                <ol style="padding-left:1.25rem; font-size:0.84rem; margin-top:0.25rem;">
+                  ${day.products.map((pr) => `<li>${escapeHtml(pr.productName)} — <strong>${pr.qty}</strong> und. (${moneyFmt.format(pr.revenue)})</li>`).join("")}
+                </ol>
+              </div>
+            `,
+                )
+                .join("")
+            : '<p style="font-size:0.85rem;color:var(--text-muted);">Sin datos en el rango.</p>';
+
+          const canVoid = canVoidTransactions();
+          document.getElementById("salesTableBody").innerHTML = res.items.length
+            ? res.items
+                .map(
+                  (s) => `
+              <tr>
+                <td>${s.dateIso || "-"}</td>
+                <td>${escapeHtml(s.productName)}</td>
+                <td>${s.quantity}</td>
+                <td>${moneyFmt.format(s.unitPrice)}</td>
+                <td>${moneyFmt.format(s.total)}</td>
+                <td>${moneyFmt.format(s.profit)}</td>
+                <td>${escapeHtml(s.userEmail)}</td>
+                <td>${canVoid ? `<button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:#fecaca;" onclick="voidSale('${escapeHtml(s.id)}')">Anular</button>` : "-"}</td>
+              </tr>
+            `,
+                )
+                .join("")
+            : '<tr><td colspan="8">Sin ventas registradas en el rango.</td></tr>';
+
+          renderPagination(
+            "salesPagination",
+            res.total,
+            res.page,
+            res.pageSize,
+            "loadSalesAndReports",
+          );
+        });
+      }
+
+      function loadPurchases(page = 1) {
+        STATE.purchasesPage = page;
+        const params = {
+          dateFrom: document.getElementById("purDateFrom").value,
+          dateTo: document.getElementById("purDateTo").value,
+          page,
+          pageSize: 10,
+        };
+        runServer("apiBarListPurchases", [STATE.token, params], (res) => {
+          if (!res.ok) return showAlert("appAlert", res.message, false);
+          const canVoid = canVoidTransactions();
+          document.getElementById("purchasesTableBody").innerHTML = res.items
+            .length
+            ? res.items
+                .map(
+                  (p) => `
+              <tr>
+                <td>${p.dateIso || "-"}</td>
+                <td>${escapeHtml(p.productName)}</td>
+                <td>${p.quantity}</td>
+                <td>${moneyFmt.format(p.unitCost)}</td>
+                <td>${moneyFmt.format(p.total)}</td>
+                <td>${escapeHtml(p.supplier)}</td>
+                <td>${canVoid ? `<button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:#fecaca;" onclick="voidPurchase('${escapeHtml(p.id)}')">Anular</button>` : "-"}</td>
+              </tr>
+            `,
+                )
+                .join("")
+            : '<tr><td colspan="7">Sin compras en el rango.</td></tr>';
+
+          renderPagination(
+            "purchasesPagination",
+            res.total,
+            res.page,
+            res.pageSize,
+            "loadPurchases",
+          );
+        });
+      }
+
+      function voidSale(saleId) {
+        if (!canVoidTransactions()) return;
+        if (
+          !confirm(
+            "¿Anular esta venta? El stock del producto se devolverá automáticamente.",
+          )
+        )
+          return;
+        runServer("apiBarDeleteSale", [STATE.token, saleId], (res) => {
+          showAlert("appAlert", res.message, res.ok);
+          if (res.ok) {
+            STATE.liteProductsLoaded = false;
+            ensureLiteProducts(true);
+            loadSalesAndReports(STATE.salesPage);
+          }
+        });
+      }
+
+      function voidPurchase(purchaseId) {
+        if (!canVoidTransactions()) return;
+        if (
+          !confirm(
+            "¿Anular esta compra? El stock del producto se descontará automáticamente.",
+          )
+        )
+          return;
+        runServer("apiBarDeletePurchase", [STATE.token, purchaseId], (res) => {
+          showAlert("appAlert", res.message, res.ok);
+          if (res.ok) {
+            STATE.liteProductsLoaded = false;
+            ensureLiteProducts(true);
+            loadPurchases(STATE.purchasesPage);
+          }
+        });
+      }
+
+      function renderPagination(containerId, total, page, pageSize, fnName) {
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        document.getElementById(containerId).innerHTML = `
+        <span>Total: ${total} registros | Página ${page} de ${totalPages}</span>
+        <div style="display:flex;gap:0.4rem;">
+          <button class="btn btn-outline btn-sm" ${page <= 1 ? "disabled" : ""} onclick="${fnName}(${page - 1})">Anterior</button>
+          <button class="btn btn-outline btn-sm" ${page >= totalPages ? "disabled" : ""} onclick="${fnName}(${page + 1})">Siguiente</button>
+        </div>
+      `;
+      }
+
+      // ================= MODALES PRODUCTO =================
+      function openProductModal() {
+        document.getElementById("productModalTitle").textContent =
+          "Nuevo Producto";
+        document.getElementById("productForm").reset();
+        document.getElementById("pId").value = "";
+        document.getElementById("pActive").checked = true;
+        document.getElementById("productModal").classList.remove("hidden");
+      }
+
+      function editProduct(p) {
+        document.getElementById("productModalTitle").textContent =
+          "Editar Producto";
+        document.getElementById("pId").value = p.id;
+        document.getElementById("pSku").value = p.sku;
+        document.getElementById("pCategory").value = p.category;
+        document.getElementById("pName").value = p.name;
+        document.getElementById("pCost").value = p.cost;
+        document.getElementById("pPrice").value = p.price;
+        document.getElementById("pStock").value = p.stock;
+        document.getElementById("pMinStock").value = p.minStock;
+        document.getElementById("pActive").checked = p.active;
+        document.getElementById("productModal").classList.remove("hidden");
+      }
+
+      function closeProductModal() {
+        document.getElementById("productModal").classList.add("hidden");
+      }
+
+      // ================= FORMULARIOS =================
+      function bindForms() {
+        document.getElementById("loginForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const btn = document.getElementById("btnLogin");
+          btn.disabled = true;
+          runServer(
+            "apiLogin",
+            [
+              document.getElementById("loginEmail").value,
+              document.getElementById("loginPass").value,
+            ],
+            (res) => {
+              btn.disabled = false;
+              if (res.ok) {
+                STATE.token = res.token;
+                localStorage.setItem("ec_token", res.token);
+                enterApp(res.user);
+              } else showAlert("authAlert", res.message, false);
+            },
+          );
+        });
+
+        document
+          .getElementById("registerForm")
+          .addEventListener("submit", (e) => {
+            e.preventDefault();
+            runServer(
+              "apiRegister",
+              [
+                {
+                  name: document.getElementById("regName").value,
+                  email: document.getElementById("regEmail").value,
+                  password: document.getElementById("regPass").value,
+                },
+              ],
+              (res) => {
+                showAlert("authAlert", res.message, res.ok);
+                if (res.ok) e.target.reset();
+              },
+            );
+          });
+
+        document
+          .getElementById("forgotForm")
+          .addEventListener("submit", (e) => {
+            e.preventDefault();
+            runServer(
+              "apiRequestPasswordReset",
+              [document.getElementById("forgotEmail").value],
+              (res) => {
+                showAlert("authAlert", res.message, true);
+                document.getElementById("resetEmail").value =
+                  document.getElementById("forgotEmail").value;
+              },
+            );
+          });
+
+        document.getElementById("resetForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          runServer(
+            "apiConfirmPasswordReset",
+            [
+              document.getElementById("resetEmail").value,
+              document.getElementById("resetCode").value,
+              document.getElementById("resetNewPass").value,
+            ],
+            (res) => {
+              showAlert("authAlert", res.message, res.ok);
+              if (res.ok) setTimeout(() => switchAuthTab("login"), 1500);
+            },
+          );
+        });
+
+        document
+          .getElementById("changePassForm")
+          .addEventListener("submit", (e) => {
+            e.preventDefault();
+            runServer(
+              "apiChangeOwnPassword",
+              [
+                STATE.token,
+                document.getElementById("currPass").value,
+                document.getElementById("newPass").value,
+              ],
+              (res) => {
+                showAlert("appAlert", res.message, res.ok);
+                if (res.ok) e.target.reset();
+              },
+            );
+          });
+
+        document
+          .getElementById("productForm")
+          .addEventListener("submit", (e) => {
+            e.preventDefault();
+            const payload = {
+              id: document.getElementById("pId").value,
+              sku: document.getElementById("pSku").value,
+              category: document.getElementById("pCategory").value,
+              name: document.getElementById("pName").value,
+              cost: Number(document.getElementById("pCost").value),
+              price: Number(document.getElementById("pPrice").value),
+              stock: Number(document.getElementById("pStock").value),
+              minStock: Number(document.getElementById("pMinStock").value),
+              active: document.getElementById("pActive").checked,
+            };
+            runServer("apiBarSaveProduct", [STATE.token, payload], (res) => {
+              if (res.ok) {
+                closeProductModal();
+                showAlert("appAlert", res.message, true);
+                STATE.liteProductsLoaded = false;
+                loadProducts(STATE.productsPage);
+              } else showAlert("appAlert", res.message, false);
+            });
+          });
+
+        document.getElementById("saleForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const payload = {
+            productId: document.getElementById("saleProductId").value,
+            quantity: Number(document.getElementById("saleQty").value),
+          };
+          runServer("apiBarCreateSale", [STATE.token, payload], (res) => {
+            showAlert("appAlert", res.message, res.ok);
+            if (res.ok) {
+              document.getElementById("saleQty").value = 1;
+              STATE.liteProductsLoaded = false;
+              ensureLiteProducts(true);
+              loadSalesAndReports(1);
+            }
+          });
+        });
+
+        document
+          .getElementById("purProductId")
+          .addEventListener("change", (e) => {
+            const opt = e.target.selectedOptions[0];
+            if (opt && opt.dataset.cost)
+              document.getElementById("purCost").value = opt.dataset.cost;
+          });
+
+        document
+          .getElementById("purchaseForm")
+          .addEventListener("submit", (e) => {
+            e.preventDefault();
+            const payload = {
+              productId: document.getElementById("purProductId").value,
+              quantity: Number(document.getElementById("purQty").value),
+              unitCost: Number(document.getElementById("purCost").value),
+              supplier: document.getElementById("purSupplier").value,
+            };
+            runServer("apiBarCreatePurchase", [STATE.token, payload], (res) => {
+              showAlert("appAlert", res.message, res.ok);
+              if (res.ok) {
+                document.getElementById("purQty").value = 1;
+                STATE.liteProductsLoaded = false;
+                ensureLiteProducts(true);
+                loadPurchases(1);
+              }
+            });
+          });
+
+        document.getElementById("userForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const payload = {
+            id: document.getElementById("uId").value,
+            name: document.getElementById("uName").value,
+            email: document.getElementById("uEmail").value,
+            password: document.getElementById("uPass").value,
+            rolId: document.getElementById("uRole").value,
+            active: document.getElementById("uActive").checked,
+          };
+          runServer("apiAdminSaveUser", [STATE.token, payload], (res) => {
+            if (res.ok) {
+              closeUserModal();
+              showAlert("appAlert", res.message, true);
+              loadAdminData();
+            } else showAlert("appAlert", res.message, false);
+          });
+        });
+
+        document.getElementById("roleForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const checked = Array.from(
+            document.querySelectorAll(".role-perm-cb:checked"),
+          ).map((cb) => cb.value);
+          const payload = {
+            id: document.getElementById("rId").value,
+            name: document.getElementById("rName").value,
+            description: document.getElementById("rDesc").value,
+            permissions: checked,
+          };
+          runServer("apiAdminSaveRole", [STATE.token, payload], (res) => {
+            if (res.ok) {
+              closeRoleModal();
+              showAlert("appAlert", res.message, true);
+              loadRolesData();
+            } else showAlert("appAlert", res.message, false);
+          });
+        });
+
+        document
+          .getElementById("settingsForm")
+          .addEventListener("submit", (e) => {
+            e.preventDefault();
+            runServer(
+              "apiAdminUpdateSettings",
+              [
+                STATE.token,
+                {
+                  APP_NAME: document.getElementById("setAppName").value,
+                  ALLOW_SELF_REGISTER:
+                    document.getElementById("setAllowReg").value,
+                  DEFAULT_ROLE: document.getElementById("setDefaultRole").value,
+                },
+              ],
+              (res) => {
+                showAlert("appAlert", res.message, res.ok);
+              },
+            );
+          });
+      }
+
+      // ================= ADMINISTRACIÓN =================
+      function loadAdminData() {
+        runServer("apiAdminGetDashboardData", [STATE.token], (res) => {
+          if (!res.ok) return showAlert("appAlert", res.message, false);
+          STATE.adminData = res;
+          renderUsersTable();
+          populateRoleSelects();
+          document.getElementById("setAppName").value =
+            res.settings.APP_NAME || "";
+          document.getElementById("setAllowReg").value =
+            res.settings.ALLOW_SELF_REGISTER || "false";
+          document.getElementById("setDefaultRole").value =
+            res.settings.DEFAULT_ROLE || "VENDEDOR";
+        });
+      }
+
+      function renderUsersTable() {
+        document.getElementById("usersTableBody").innerHTML =
+          STATE.adminData.users
+            .map(
+              (u) => `
+        <tr>
+          <td>${escapeHtml(u.name)}</td>
+          <td>${escapeHtml(u.email)}</td>
+          <td><span class="badge badge-primary">${escapeHtml(u.rolId)}</span></td>
+          <td><span class="badge ${u.active ? "badge-success" : "badge-danger"}">${u.active ? "Activo" : "Inactivo"}</span></td>
+          <td>${u.lastLogin ? new Date(u.lastLogin).toLocaleString() : "-"}</td>
+          <td><button class="btn btn-outline btn-sm" onclick='editUser(${JSON.stringify(u)})'>Editar</button></td>
+        </tr>
+      `,
+            )
+            .join("");
+      }
+
+      function populateRoleSelects() {
+        const opts = STATE.adminData.roles
+          .map((r) => `<option value="${r.id}">${r.name}</option>`)
+          .join("");
+        document.getElementById("uRole").innerHTML = opts;
+        document.getElementById("setDefaultRole").innerHTML = opts;
+      }
+
+      function openUserModal() {
+        document.getElementById("userModalTitle").textContent = "Nuevo Usuario";
+        document.getElementById("userForm").reset();
+        document.getElementById("uId").value = "";
+        document.getElementById("uEmail").disabled = false;
+        document.getElementById("uPassGroup").classList.remove("hidden");
+        document.getElementById("uActive").checked = true;
+        document.getElementById("userModal").classList.remove("hidden");
+      }
+
+      function editUser(u) {
+        document.getElementById("userModalTitle").textContent =
+          "Editar Usuario";
+        document.getElementById("uId").value = u.id;
+        document.getElementById("uName").value = u.name;
+        document.getElementById("uEmail").value = u.email;
+        document.getElementById("uEmail").disabled = true;
+        document.getElementById("uPassGroup").classList.add("hidden");
+        document.getElementById("uRole").value = u.rolId;
+        document.getElementById("uActive").checked = u.active;
+        document.getElementById("userModal").classList.remove("hidden");
+      }
+
+      function closeUserModal() {
+        document.getElementById("userModal").classList.add("hidden");
+      }
+
+      function loadRolesData() {
+        runServer("apiAdminGetRolesData", [STATE.token], (res) => {
+          if (!res.ok) return showAlert("appAlert", res.message, false);
+          STATE.adminData.roles = res.roles || [];
+          STATE.permissionsCatalog = res.permissionsCatalog || [];
+          renderRolesTable();
+        });
+      }
+
+      function renderRolesTable() {
+        document.getElementById("rolesTableBody").innerHTML = (
+          STATE.adminData.roles || []
+        )
+          .map((r) => {
+            const perms = Array.isArray(r.permissions) ? r.permissions : [];
+            const badges = perms
+              .map(
+                (p) =>
+                  `<span class="badge badge-primary" style="margin:0.1rem;">${escapeHtml(p)}</span>`,
+              )
+              .join(" ");
+            return `
+          <tr>
+            <td><strong>${escapeHtml(r.id)}</strong></td>
+            <td>${escapeHtml(r.name)}</td>
+            <td>${escapeHtml(r.description || "-")}</td>
+            <td>${badges || "-"}</td>
+            <td><button class="btn btn-outline btn-sm" onclick='editRole(${JSON.stringify(r)})'>Editar</button></td>
+          </tr>
+        `;
+          })
+          .join("");
+      }
+
+      function renderRolePermissionChecks(selectedPerms = []) {
+        const catalog = STATE.permissionsCatalog || [];
+        const hasWildcard = selectedPerms.includes("*");
+        document.getElementById("rolePermsChecks").innerHTML = catalog
+          .map((item) => {
+            const checked = hasWildcard
+              ? item.key === "*"
+              : selectedPerms.includes(item.key);
+            return `
+          <label class="perm-item">
+            <input type="checkbox" class="role-perm-cb" value="${escapeHtml(item.key)}" ${checked ? "checked" : ""}>
+            <span>${escapeHtml(item.label)}</span>
+          </label>
+        `;
+          })
+          .join("");
+      }
+
+      function openRoleModal() {
+        document.getElementById("roleModalTitle").textContent = "Nuevo Rol";
+        document.getElementById("roleForm").reset();
+        document.getElementById("rId").disabled = false;
+        renderRolePermissionChecks(["dashboard.view", "profile.edit"]);
+        document.getElementById("roleModal").classList.remove("hidden");
+      }
+
+      function editRole(r) {
+        document.getElementById("roleModalTitle").textContent = "Editar Rol";
+        document.getElementById("rId").value = r.id;
+        document.getElementById("rId").disabled = true;
+        document.getElementById("rName").value = r.name;
+        document.getElementById("rDesc").value = r.description || "";
+        renderRolePermissionChecks(r.permissions || []);
+        document.getElementById("roleModal").classList.remove("hidden");
+      }
+
+      function closeRoleModal() {
+        document.getElementById("roleModal").classList.add("hidden");
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(
+          /[&<>"']/g,
+          (s) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[s],
+        );
+      }
+    </script>
+  </body>
+</html>
