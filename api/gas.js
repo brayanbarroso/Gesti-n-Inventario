@@ -19,10 +19,17 @@ export default async function handler(req, res) {
       redirect: "follow",
     });
     const text = await response.text();
-    res
-      .status(200)
-      .setHeader("Content-Type", "application/json; charset=utf-8");
-    return res.send(text);
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      return res.status(502).json({
+        ok: false,
+        message:
+          "Apps Script devolvió una respuesta no JSON. Verifica GAS_EXEC_URL y que el despliegue esté publicado para cualquier usuario.",
+      });
+    }
+    return res.status(response.ok ? 200 : 502).json(data);
   } catch (err) {
     return res
       .status(502)

@@ -996,7 +996,7 @@
         }
       });
 
-      const API_URL = '/api/gas.js';
+      const API_URL = "/api/gas";
 
       function runServer(fnName, args, onSuccess) {
         fetch(API_URL, {
@@ -1036,6 +1036,8 @@
             onSuccess(res);
           })
           .catch((err) => {
+            if (fnName === "apiLogin")
+              document.getElementById("btnLogin").disabled = false;
             const msg =
               "Error de comunicación (" +
               fnName +
